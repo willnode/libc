@@ -96,7 +96,7 @@ s! {
         pub ai_family: c_int,
         pub ai_socktype: c_int,
         pub ai_protocol: c_int,
-        pub ai_addrlen: size_t,
+        pub ai_addrlen: socklen_t,
         pub ai_canonname: *mut c_char,
         pub ai_addr: *mut crate::sockaddr,
         pub ai_next: *mut crate::addrinfo,
@@ -162,7 +162,8 @@ s! {
 
     pub struct epoll_event {
         pub events: u32,
-        pub u64: u64,
+        pub data: epoll_data,
+        #[cfg(target_pointer_width = "64")]
         _pad: Padding<u64>,
     }
 
@@ -180,24 +181,30 @@ s! {
     }
 
     pub struct lconv {
-        pub currency_symbol: *const c_char,
-        pub decimal_point: *const c_char,
-        pub frac_digits: c_char,
-        pub grouping: *const c_char,
-        pub int_curr_symbol: *const c_char,
+        pub decimal_point: *mut c_char,
+        pub thousands_sep: *mut c_char,
+        pub grouping: *mut c_char,
+        pub int_curr_symbol: *mut c_char,
+        pub currency_symbol: *mut c_char,
+        pub mon_decimal_point: *mut c_char,
+        pub mon_thousands_sep: *mut c_char,
+        pub mon_grouping: *mut c_char,
+        pub positive_sign: *mut c_char,
+        pub negative_sign: *mut c_char,
         pub int_frac_digits: c_char,
-        pub mon_decimal_point: *const c_char,
-        pub mon_grouping: *const c_char,
-        pub mon_thousands_sep: *const c_char,
-        pub negative_sign: *const c_char,
-        pub n_cs_precedes: c_char,
-        pub n_sep_by_space: c_char,
-        pub n_sign_posn: c_char,
-        pub positive_sign: *const c_char,
+        pub frac_digits: c_char,
         pub p_cs_precedes: c_char,
         pub p_sep_by_space: c_char,
+        pub n_cs_precedes: c_char,
+        pub n_sep_by_space: c_char,
         pub p_sign_posn: c_char,
-        pub thousands_sep: *const c_char,
+        pub n_sign_posn: c_char,
+        pub int_p_cs_precedes: c_char,
+        pub int_p_sep_by_space: c_char,
+        pub int_n_cs_precedes: c_char,
+        pub int_n_sep_by_space: c_char,
+        pub int_p_sign_posn: c_char,
+        pub int_n_sign_posn: c_char,
     }
 
     pub struct msghdr {
@@ -311,10 +318,7 @@ s! {
         pub c_oflag: crate::tcflag_t,
         pub c_cflag: crate::tcflag_t,
         pub c_lflag: crate::tcflag_t,
-        pub c_line: crate::cc_t,
         pub c_cc: [crate::cc_t; crate::NCCS],
-        pub c_ispeed: crate::speed_t,
-        pub c_ospeed: crate::speed_t,
     }
 
     pub struct tm {
@@ -458,6 +462,15 @@ s! {
         pub l_start: off_t,
         pub l_len: off_t,
         pub l_pid: pid_t,
+    }
+}
+
+s_no_extra_traits! {
+    pub union epoll_data {
+        pub ptr: *mut c_void,
+        pub fd: c_int,
+        pub u32: c_uint,
+        pub u64: c_ulonglong,
     }
 }
 
